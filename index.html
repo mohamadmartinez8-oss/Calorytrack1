@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6d28d9">
+  <title>CaloriTrack</title>
+  <style>
+    :root {
+      --bg-grad-1: #0f172a;
+      --bg-grad-2: #1e1b4b;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --violet: #7c3aed;
+      --violet-dark: #5b21b6;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --border: #e2e8f0;
+      --soft: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 55%, #312e81 100%);
+      min-height: 100vh;
+      color: var(--ink);
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #7c3aed 0%, #2563eb 55%, #06b6d4 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+    }
+
+    .hero h1 {
+      font-size: 1.65rem;
+      letter-spacing: -0.3px;
+    }
+
+    .hero p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+
+    .stat-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .stat-lbl {
+      font-size: 0.75rem;
+      opacity: 0.9;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+      border-top: 4px solid var(--violet);
+    }
+
+    .card.scan-card {
+      border-top-color: var(--cyan);
+    }
+
+    .card.log-card {
+      border-top-color: var(--emerald);
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    input, select, button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    input, select {
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      color: var(--ink);
+      flex: 1;
+      min-width: 120px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--violet);
+      background: #ffffff;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--violet), #4f46e5);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    button.cyan {
+      background: linear-gradient(135deg, #06b6d4, #0284c7);
+    }
+
+    button.amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    button.ghost {
+      background: var(--soft);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+    }
+
+    button.danger {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .upload-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .cam-frame {
+      margin-top: 10px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border-radius: 14px;
+      min-height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px dashed rgba(6, 182, 212, 0.45);
+    }
+
+    video, .snap-img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .ai-panel {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
+      border: 1.5px solid #c7d2fe;
+    }
+
+    .ai-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .ai-result {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #312e81;
+      margin-bottom: 8px;
+    }
+
+    .list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--soft);
+      border-left: 4px solid var(--violet);
+    }
+
+    .entry.exercise {
+      border-left-color: var(--emerald);
+    }
+
+    .entry-title {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .entry-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .kcal-in {
+      color: #e11d48;
+      font-weight: 800;
+    }
+
+    .kcal-out {
+      color: #059669;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <h1>CaloriTrack</h1>
+      <p>Control diario de calorías, gramos y estimación visual de plato</p>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num" id="goalOut">2000</div>
+          <div class="stat-lbl">Meta (kcal)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="netOut">0</div>
+          <div class="stat-lbl">Consumido neto</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="leftOut">2000</div>
+          <div class="stat-lbl">Restantes</div>
+        </div>
+      </div>
+      <div class="row">
+        <input type="number" id="goalField" min="800" max="8000" step="50" placeholder="Nueva meta (kcal)">
+        <button type="button" id="saveGoalBtn" class="amber">Guardar meta</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Agregar alimento o actividad</h2>
+      <form id="manualForm" class="row">
+        <input type="text" id="foodName" placeholder="Ej. Pollo con arroz" required>
+        <input type="number" id="foodGrams" min="1" max="5000" placeholder="Gramos (g)">
+        <select id="foodType">
+          <option value="food">Comida (+kcal)</option>
+          <option value="exercise">Ejercicio (-kcal)</option>
+        </select>
+        <input type="number" id="foodKcal" min="1" max="5000" placeholder="Kcal" required>
+        <button type="submit" class="emerald">Añadir</button>
+      </form>
+    </section>
+
+    <section class="card scan-card">
+      <h2>Escáner inteligente de plato (Gramos y Kcal)</h2>
+      <div class="row">
+        <button type="button" id="camStartBtn" class="cyan">Abrir cámara</button>
+        <button type="button" id="camSnapBtn" class="emerald" disabled>Capturar</button>
+        <button type="button" id="camStopBtn" class="ghost" disabled>Apagar</button>
+        <label class="upload-pill">
+          Subir foto
+          <input type="file" id="camFileInput" accept="image/*" capture="environment" hidden>
+        </label>
+      </div>
+
+      <div class="cam-frame" id="camFrame">
+        <span style="color:#cbd5e1; font-size:0.9rem; padding:16px; text-align:center;">
+          Enfoca el plato o sube una foto para estimar gramos y calorías.
+        </span>
+      </div>
+      <p class="hint" id="camMsg">Listo para escanear.</p>
+
+      <div class="ai-panel" id="aiPanel" style="display:none;">
+        <span class="ai-badge">ESTIMACIÓN DE PLATO</span>
+        <div class="ai-result" id="aiSummary">~0 g · ~0 kcal</div>
+        <div class="row">
+          <select id="dishCategory">
+            <option value="1.6" data-name="Plato mixto casero">Plato mixto / casero (~1.6 kcal/g)</option>
+            <option value="1.3" data-name="Arroz, pasta o granos">Arroz, pasta o granos (~1.3 kcal/g)</option>
+            <option value="1.8" data-name="Carnes, pollo o pescado">Carnes, pollo o pescado (~1.8 kcal/g)</option>
+            <option value="0.6" data-name="Ensalada o vegetales">Ensalada o vegetales (~0.6 kcal/g)</option>
+            <option value="2.9" data-name="Frituras o comida rápida">Frituras o comida rápida (~2.9 kcal/g)</option>
+          </select>
+          <input type="text" id="aiName" placeholder="Nombre del plato">
+        </div>
+        <div class="row">
+          <input type="number" id="aiGrams" min="10" max="3500" step="5" placeholder="Gramos (g)">
+          <input type="number" id="aiKcal" min="1" max="6000" placeholder="Calorías (kcal)">
+          <button type="button" id="aiSaveBtn" class="emerald">Guardar plato</button>
+        </div>
+        <p class="hint">Estimación visual aproximada: ajusta gramos o calorías según tu porción real.</p>
+      </div>
+    </section>
+
+    <section class="card log-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin-bottom:0;">Registro de hoy</h2>
+        <button type="button" id="clearBtn" class="ghost" style="padding:6px 10px; font-size:0.82rem;">Limpiar</button>
+      </div>
+      <ul class="list" id="entryList"></ul>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = "caloritrack_clean_v4";
+      let data = { goal: 2000, items: [] };
+      let mediaStream = null;
+      let videoTag = null;
+
+      function readStorage() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.goal === "number" && Array.isArray(parsed.items)) {
+            data = parsed;
+          }
+        } catch (e) {
+          data = { goal: 2000, items: [] };
+        }
+      }
+
+      function writeStorage() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(data));
+        } catch (e) {
+          // Sin acción si el almacenamiento está restringido
+        }
+      }
+
+      function renderUI() {
+        const eaten = data.items
+          .filter((x) => x.kind === "food")
+          .reduce((sum, x) => sum + x.kcal, 0);
+        const burned = data.items
+          .filter((x) => x.kind === "exercise")
+          .reduce((sum, x) => sum + x.kcal, 0);
+        const net = eaten - burned;
+        const left = data.goal - net;
+
+        document.getElementById("goalOut").textContent = data.goal;
+        document.getElementById("netOut").textContent = net;
+        document.getElementById("leftOut").textContent = left;
+        document.getElementById("goalField").value = data.goal;
+
+        const list = document.getElementById("entryList");
+        list.innerHTML = "";
+
+        if (data.items.length === 0) {
+          list.innerHTML = '<li class="entry"><span class="entry-sub">Todavía no hay registros hoy.</span></li>';
+          return;
+        }
+
+        data.items.forEach((item) => {
+          const li = document.createElement("li");
+          li.className = item.kind === "exercise" ? "entry exercise" : "entry";
+
+          const leftCol = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "entry-title";
+          title.textContent = item.title;
+
+          const sub = document.createElement("div");
+          sub.className = "entry-sub";
+          const kindTxt = item.kind === "food" ? "Comida" : "Ejercicio";
+          sub.textContent = item.grams ? `${kindTxt} · ~${item.grams} g` : kindTxt;
+
+          leftCol.appendChild(title);
+          leftCol.appendChild(sub);
+
+          const rightCol = document.createElement("div");
+          rightCol.style.display = "flex";
+          rightCol.style.alignItems = "center";
+          rightCol.style.gap = "8px";
+
+          const badge = document.createElement("span");
+          badge.className = item.kind === "food" ? "kcal-in" : "kcal-out";
+          badge.textContent = (item.kind === "food" ? "+" : "-") + item.kcal + " kcal";
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "danger";
+          del.textContent = "X";
+          del.addEventListener("click", () => {
+            data.items = data.items.filter((row) => row.id !== item.id);
+            writeStorage();
+            renderUI();
+          });
+
+          rightCol.appendChild(badge);
+          rightCol.appendChild(del);
+
+          li.appendChild(leftCol);
+          li.appendChild(rightCol);
+          list.appendChild(li);
+        });
+      }
+
+      function addItem(title, kind, kcal, grams) {
+        const cleanTitle = String(title || "").trim();
+        const numKcal = Number(kcal);
+        const numGrams = Number(grams);
+        if (!cleanTitle || !Number.isFinite(numKcal) || numKcal <= 0) return;
+
+        data.items.unshift({
+          id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
+          title: cleanTitle,
+          kind: kind === "exercise" ? "exercise" : "food",
+          kcal: Math.round(numKcal),
+          grams: Number.isFinite(numGrams) && numGrams > 0 ? Math.round(numGrams) : null
+        });
+        writeStorage();
+        renderUI();
+      }
+
+      function recalcEstimate(gramsOverride) {
+        const gInput = document.getElementById("aiGrams");
+        const kInput = document.getElementById("aiKcal");
+        const catSel = document.getElementById("dishCategory");
+        const nameInput = document.getElementById("aiName");
+
+        const grams = Number.isFinite(gramsOverride)
+          ? gramsOverride
+          : Math.max(10, Number(gInput.value) || 240);
+        const factor = Number(catSel.value) || 1.6;
+        const kcal = Math.round(grams * factor);
+
+        gInput.value = grams;
+        kInput.value = kcal;
+
+        if (!nameInput.value.trim()) {
+          const selected = catSel.options[catSel.selectedIndex];
+          nameInput.value = selected ? selected.getAttribute("data-name") : "Plato escaneado";
+        }
+
+        document.getElementById("aiSummary").textContent = `~${grams} g · ~${kcal} kcal`;
+        document.getElementById("aiPanel").style.display = "block";
+      }
+
+      function estimateFromCanvas(sourceCanvas) {
+        const mini = document.createElement("canvas");
+        mini.width = 48;
+        mini.height = 48;
+        const mctx = mini.getContext("2d");
+        mctx.drawImage(sourceCanvas, 0, 0, 48, 48);
+
+        const px = mctx.getImageData(0, 0, 48, 48).data;
+        let warm = 0;
+        let bright = 0;
+        const total = 48 * 48;
+
+        for (let i = 0; i < px.length; i += 4) {
+          const r = px[i];
+          const g = px[i + 1];
+          const b = px[i + 2];
+          bright += (r + g + b) / 3;
+          if (r > b + 20 && g > b - 15) warm++;
+        }
+
+        const warmRatio = warm / total;
+        const avgBright = bright / total;
+        const estGrams = Math.round(
+          Math.min(700, Math.max(120, 170 + warmRatio * 320 + (avgBright / 255) * 90))
+        );
+
+        const catSel = document.getElementById("dishCategory");
+        if (warmRatio > 0.45) {
+          catSel.value = "1.8";
+        } else if (avgBright < 95) {
+          catSel.value = "2.9";
+        } else {
+          catSel.value = "1.6";
+        }
+
+        recalcEstimate(estGrams);
+      }
+
+      function stopCam() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach((t) => t.stop());
+          mediaStream = null;
+        }
+        videoTag = null;
+        document.getElementById("camSnapBtn").disabled = true;
+        document.getElementById("camStopBtn").disabled = true;
+      }
+
+      async function openCam() {
+        const msg = document.getElementById("camMsg");
+        const frame = document.getElementById("camFrame");
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          msg.textContent = "Cámara no disponible aquí; usa el botón 'Subir foto'.";
+          return;
+        }
+
+        try {
+          stopCam();
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+          videoTag = document.createElement("video");
+          videoTag.autoplay = true;
+          videoTag.playsInline = true;
+          videoTag.srcObject = mediaStream;
+
+          frame.innerHTML = "";
+          frame.appendChild(videoTag);
+
+          document.getElementById("camSnapBtn").disabled = false;
+          document.getElementById("camStopBtn").disabled = false;
+          msg.textContent = "Cámara encendida. Toca 'Capturar' sobre el plato.";
+        } catch (err) {
+          msg.textContent = "Permiso de cámara denegado o no disponible; usa 'Subir foto'.";
+        }
+      }
+
+      function paintCanvas(c) {
+        const frame = document.getElementById("camFrame");
+        frame.innerHTML = "";
+        const img = document.createElement("img");
+        img.className = "snap-img";
+        img.src = c.toDataURL("image/jpeg", 0.85);
+        frame.appendChild(img);
+
+        estimateFromCanvas(c);
+        document.getElementById("camMsg").textContent = "Estimación lista. Revisa gramos y calorías.";
+      }
+
+      function snapCam() {
+        if (!videoTag) return;
+        const c = document.createElement("canvas");
+        c.width = videoTag.videoWidth || 640;
+        c.height = videoTag.videoHeight || 480;
+        c.getContext("2d").drawImage(videoTag, 0, 0, c.width, c.height);
+        stopCam();
+        paintCanvas(c);
+      }
+
+      function loadPhotoFile(evt) {
+        const file = evt.target.files && evt.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const c = document.createElement("canvas");
+            c.width = img.width || 640;
+            c.height = img.height || 480;
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            stopCam();
+            paintCanvas(c);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById("saveGoalBtn").addEventListener("click", () => {
+        const val = Number(document.getElementById("goalField").value);
+        if (Number.isFinite(val) && val >= 800 && val <= 8000) {
+          data.goal = Math.round(val);
+          writeStorage();
+          renderUI();
+        }
+      });
+
+      document.getElementById("manualForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        addItem(
+          document.getElementById("foodName").value,
+          document.getElementById("foodType").value,
+          document.getElementById("foodKcal").value,
+          document.getElementById("foodGrams").value
+        );
+        document.getElementById("foodName").value = "";
+        document.getElementById("foodGrams").value = "";
+        document.getElementById("foodKcal").value = "";
+      });
+
+      document.getElementById("camStartBtn").addEventListener("click", openCam);
+      document.getElementById("camSnapBtn").addEventListener("click", snapCam);
+      document.getElementById("camStopBtn").addEventListener("click", () => {
+      stopCam();
+      document.getElementById("camFrame").innerHTML =
+      '<span style="color:#cbd5e1; font-size:0.9rem; padding:16px; text-align:center;">Cámara apagada.</span>';
+      document.getElementById("camMsg").textContent = "Cámara detenida.";
+      });
+      document.getElementById("camFileInput").addEventListener("change", loadPhotoFile);
+      
+      document.getElementById("dishCategory").addEventListener("change", () => {
+      document.getElementById("aiName").value = "";
+      recalcEstimate();
+      });
+      
+      document.getElementById("aiGrams").addEventListener("input", () => {
+      recalcEstimate();
+      });
+      
+      document.getElementById("aiSaveBtn").addEventListener("click", () => {
+      const name = document.getElementById("aiName").value.trim() || "Plato escaneado";
+      const kcal = document.getElementById("aiKcal").value;
+      const grams = document.getElementById("aiGrams").value;
+      addItem(name, "food", kcal, grams);
+      document.getElementById("aiName").value = "";
+      document.getElementById("aiPanel").style.display = "none";
+      });
+      
+      document.getElementById("clearBtn").addEventListener("click", () => {
+      data.items = [];
+      writeStorage();
+      renderUI();
+      });
+      
+      readStorage();
+      renderUI();
+      })();
+      </script>
+      </body>
+      </html>
